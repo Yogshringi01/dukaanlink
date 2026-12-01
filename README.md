@@ -1,6 +1,6 @@
 # DukaanLink — Instant Quick Storefront & Queue-Skip Token
 
-**Live Demo:** [PASTE_VERCEL_URL_HERE]  
+**Live Demo:** https://dukaanlink-iota.vercel.app/
 **GitHub Repository:** https://github.com/Yogshringi01/dukaanlink
 
 ## Screenshots

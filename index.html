@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DukaanLink — Launch a Quick Store &amp; Skip Counter Queues</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .hero-bg {
+      background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.18), transparent 45%),
+                  radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.16), transparent 45%),
+                  linear-gradient(135deg, #070b1a 0%, #0d1326 60%, #09131c 100%);
+    }
+    .usecase-pointer {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .usecase-pointer:hover,
+    .usecase-pointer:focus-within {
+      transform: translateX(-4px);
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 10px 24px -12px rgba(16, 185, 129, 0.45);
+    }
+    .usecase-detail {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.22s ease, opacity 0.2s ease, margin-top 0.2s ease;
+    }
+    .usecase-pointer:hover .usecase-detail,
+    .usecase-pointer:focus-within .usecase-detail {
+      max-height: 90px;
+      opacity: 1;
+      margin-top: 6px;
+    }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); }
+    .inp {
+      background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a;
+      transition: all 0.15s ease;
+    }
+    .inp:focus {
+      background: #ffffff; outline: none; border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #qrPrintArea, #qrPrintArea * { visibility: visible; }
+      #qrPrintArea { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: white; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Top Navbar -->
+  <header class="bg-[#070b1a] text-white border-b border-white/10 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold text-lg">
+          🏪
+        </div>
+        <span class="text-lg font-extrabold tracking-tight">dukaan<span class="text-emerald-400">link</span></span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="tabOwner" onclick="switchView('owner')" class="px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-500 text-slate-950 transition">
+          🛠 Create Store
+        </button>
+        <button id="tabCustomer" onclick="switchView('customer')" class="px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 transition">
+          📱 Customer View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER (SHOP OWNER VIEW) ==================== -->
+  <section id="heroSection" class="hero-bg text-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Instant Link &amp; Counter QR • अपनी दुकान का ऑनलाइन मेन्यू
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
+          LAUNCH YOUR <span class="text-emerald-400">QUICK STORE</span> &amp; SKIP QUEUES
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
+          Turn any kirana or tiffin counter into a shareable menu &amp; counter QR in seconds. Customers pick items, pay via exact UPI link, send a clean WhatsApp bill, and show a token at pickup.
+        </p>
+
+        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 pt-1">
+          <li>✓ Shareable shop link &amp; printable counter QR poster — <span class="text-emerald-300 font-semibold">लिंक और QR से आसान ऑर्डर</span></li>
+          <li>✓ Pre-filled UPI amount + itemized WhatsApp order message</li>
+          <li>✓ Counter pickup token screen to cut billing-line wait time</li>
+        </ul>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button onclick="loadShopPreset('kirana'); switchView('customer')" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+            Try Kirana Demo →
+          </button>
+          <button onclick="loadShopPreset('cafe'); switchView('customer')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm border border-white/20 transition">
+            Try Tiffin &amp; Kaapi Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Interactive Use-Case Quick-View Card -->
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl bg-slate-900/90 border border-white/15 p-5 shadow-2xl space-y-3.5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Quick Use-Case View • उपयोग की झलक</p>
+              <p class="text-sm font-extrabold text-white mt-0.5">Hover any pointer for shop &amp; customer value</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-extrabold text-[10px] uppercase tracking-wider">Hover Pointers</span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div tabindex="0" class="usecase-pointer rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-white">▸ 1. Kirana &amp; Daily Essentials</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-emerald-300">Repeat Orders</span>
+              </div>
+              <p class="usecase-detail text-[11px] text-slate-300 leading-relaxed">
+                <strong class="text-emerald-300">Shop:</strong> Share 1 link on WhatsApp groups. <strong class="text-white">Customer:</strong> Browse daily items &amp; units without typing long lists.
+              </p>
+            </div>
+
+            <div tabindex="0" class="usecase-pointer rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-white">▸ 2. Tiffin, Chai &amp; Quick Counters</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-emerald-300">Rush Hours</span>
+              </div>
+              <p class="usecase-detail text-[11px] text-slate-300 leading-relaxed">
+                <strong class="text-emerald-300">Shop:</strong> Cut peak-hour billing bottlenecks. <strong class="text-white">Customer:</strong> Scan counter QR, select plates/cups, and order fast.
+              </p>
+            </div>
+
+            <div tabindex="0" class="usecase-pointer rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-white">▸ 3. Exact UPI + Clean WhatsApp Bill</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-emerald-300">Zero Math Errors</span>
+              </div>
+              <p class="usecase-detail text-[11px] text-slate-300 leading-relaxed">
+                <strong class="text-emerald-300">Shop:</strong> Receive structured item totals. <strong class="text-white">Customer:</strong> Open UPI with exact ₹ total &amp; send 1-tap bill.
+              </p>
+            </div>
+
+            <div tabindex="0" class="usecase-pointer rounded-xl px-3.5 py-2.5 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-white">▸ 4. Counter Pickup Token Screen</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300">TOKEN #42</span>
+              </div>
+              <p class="usecase-detail text-[11px] text-slate-300 leading-relaxed">
+                <strong class="text-emerald-300">Shop:</strong> Call out token &amp; verify UPI in your app. <strong class="text-white">Customer:</strong> Show token screen at counter for quick pickup.
+              </p>
+            </div>
+          </div>
+
+          <button onclick="document.getElementById('builderStart').scrollIntoView({ behavior: 'smooth' })"
+            class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs transition">
+            Build Your Shop Below ↓
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SHOP SETUP VIEW ==================== -->
+  <main id="ownerView" class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <div id="builderStart" class="grid grid-cols-3 gap-3 text-center">
+      <div class="card rounded-2xl p-3">
+        <div class="text-2xl">📝</div>
+        <p class="text-xs font-bold mt-1">1. Add your items</p>
+        <p class="text-[11px] text-slate-500">अपना सामान जोड़ें</p>
+      </div>
+      <div class="card rounded-2xl p-3">
+        <div class="text-2xl">🔗</div>
+        <p class="text-xs font-bold mt-1">2. Share link or QR</p>
+        <p class="text-[11px] text-slate-500">लिंक या QR शेयर करें</p>
+      </div>
+      <div class="card rounded-2xl p-3">
+        <div class="text-2xl">🧾</div>
+        <p class="text-xs font-bold mt-1">3. Customers order and show token</p>
+        <p class="text-[11px] text-slate-500">ग्राहक ऑर्डर करें और टोकन दिखाएं</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Shop Details & Catalog Editor -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="card rounded-2xl p-5 space-y-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">1. About your shop • दुकान की जानकारी</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Shop / Counter Name (दुकान का नाम)</label>
+              <input id="shopName" type="text" oninput="syncShopMeta()" class="inp w-full rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Your WhatsApp number (orders arrive here)</label>
+              <input id="shopPhone" type="text" placeholder="919876543210" oninput="syncShopMeta()" class="inp w-full rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Your UPI ID (to receive payments)</label>
+              <input id="shopUpi" type="text" placeholder="shopname@okicici" oninput="syncShopMeta()" class="inp w-full rounded-xl px-3 py-2 text-sm font-bold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tagline / Pickup Note (दुकान का संदेश)</label>
+              <input id="shopTagline" type="text" oninput="syncShopMeta()" class="inp w-full rounded-xl px-3 py-2 text-sm font-medium" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Catalog Items Manager -->
+        <div class="card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-400">2. Add items • मेनू / सामान जोड़ें (<span id="itemCount">0</span>/40)</h2>
+            <p class="text-[11px] text-slate-400">Up to 40 items supported per shop link and QR code.</p>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center">
+            <select id="newEmoji" style="min-width:72px;font-size:20px" class="inp col-span-3 sm:col-span-2 rounded-lg px-2 py-1.5 text-center">
+              <option>🥛</option><option>🍞</option><option>🥚</option><option>🌾</option>
+              <option>🍚</option><option>🫒</option><option>🧅</option><option>🍵</option>
+              <option>🥞</option><option>☕</option><option>🍛</option><option>🍫</option>
+              <option>🧼</option><option>🥤</option>
+            </select>
+            <input id="newName" type="text" placeholder="Item name (e.g. Ghee Podi Idli)" class="inp col-span-9 sm:col-span-4 rounded-lg px-2.5 py-2 text-xs font-semibold" />
+            <input id="newUnit" type="text" placeholder="Unit (1 plate / 500ml)" class="inp col-span-6 sm:col-span-3 rounded-lg px-2.5 py-2 text-xs font-semibold" />
+            <input id="newPrice" type="number" placeholder="₹ Price" class="inp col-span-4 sm:col-span-2 rounded-lg px-2.5 py-2 text-xs font-bold" />
+            <button onclick="addItem()" class="col-span-2 sm:col-span-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-2 transition">
+              +
+            </button>
+          </div>
+
+          <div id="ownerItemsList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Right: Share Link & Counter QR Poster -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="card rounded-2xl p-5 space-y-4 border-emerald-200">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-700">3. Share with customers • ग्राहकों के साथ शेयर करें</h2>
+
+          <p class="text-xs text-slate-500">
+            Send your shop link on WhatsApp or print the QR code for your counter.
+          </p>
+
+          <input id="shareUrlBox" type="hidden" />
+          <button id="copyLinkBtn" onclick="copyShareUrl()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+            🔗 Copy Shop Link (लिंक कॉपी करें)
+          </button>
+
+          <button onclick="switchView('customer')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
+            Open Customer Storefront →
+          </button>
+
+          <div id="qrPrintArea" class="mt-4 rounded-2xl border-2 border-dashed border-slate-300 p-5 bg-white text-center space-y-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700">Scan to Order &amp; Skip Queue • स्कैन करें और ऑर्डर दें</p>
+            <h3 id="qrShopTitle" class="text-lg font-extrabold text-slate-900"></h3>
+            <p id="qrShopSub" class="text-xs text-slate-500"></p>
+            <div id="qrCanvas" class="flex justify-center py-3"></div>
+            <p class="text-[11px] font-semibold text-slate-500">1. Scan QR &nbsp;•&nbsp; 2. Pick Items &amp; Pay UPI &nbsp;•&nbsp; 3. Show Token at Counter</p>
+          </div>
+
+          <button onclick="window.print()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+            🖨️ Print Counter QR Poster (QR पोस्टर प्रिंट करें)
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== CUSTOMER STOREFRONT VIEW ==================== -->
+  <section id="customerView" class="hidden max-w-2xl mx-auto px-4 pt-5 space-y-4">
+    <div class="rounded-2xl hero-bg text-white p-5 shadow-md border border-white/10">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Self-Order • Zero Queue</span>
+          <h2 id="custShopName" class="text-xl sm:text-2xl font-extrabold mt-1.5"></h2>
+          <p id="custShopTagline" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
+        </div>
+        <button onclick="switchView('owner')" class="text-[11px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg shrink-0 transition">
+          ✏️ Edit Shop
+        </button>
+      </div>
+    </div>
+
+    <p class="text-xs text-slate-500 font-medium">Demo: tap ADD on a few items, then press Generate Bill.</p>
+
+    <div class="space-y-2.5">
+      <input id="custSearch" type="text" placeholder="Search items (e.g. Milk, Dosa, Rice, Coffee)..." oninput="renderCustomerMenu()"
+        class="inp w-full rounded-xl px-4 py-2.5 text-sm font-medium bg-white" />
+      <div id="categoryPills" class="flex gap-2 overflow-x-auto pb-1"></div>
+    </div>
+
+    <div id="custMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+    <div id="cartBar" class="hidden fixed bottom-4 inset-x-4 max-w-2xl mx-auto bg-slate-900 text-white rounded-2xl p-3.5 shadow-2xl flex items-center justify-between z-40">
+      <div>
+        <p class="text-xs text-slate-400 font-semibold"><span id="cartCount">0</span> items in cart</p>
+        <p class="text-lg font-extrabold text-emerald-400" id="cartTotal">₹0</p>
+      </div>
+      <button onclick="openCheckoutModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+        Generate Bill &amp; Token →
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== DIGITAL TOKEN & CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Order Reference Receipt</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1" id="modalShopName"></h3>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 text-center">
+        <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-800">Order Reference Token</p>
+        <p id="orderToken" class="text-4xl font-extrabold text-slate-900 tracking-tight my-1">#00</p>
+        <p id="orderTimestamp" class="text-[11px] text-slate-500 font-medium"></p>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+        <div id="modalItemsList" class="space-y-1.5 text-xs"></div>
+        <div class="border-t border-dashed border-slate-300 pt-2 flex justify-between items-center font-extrabold text-sm text-slate-900">
+          <span>Total Payable</span>
+          <span id="modalTotalAmount" class="text-emerald-700 text-base">₹0</span>
+        </div>
+      </div>
+
+      <input id="custNote" type="text" placeholder="Your Name or Delivery Flat / Table No. (optional)"
+        class="inp w-full rounded-xl px-3 py-2 text-xs font-semibold" />
+
+      <div class="space-y-2.5 pt-1">
+        <a id="upiPayLink" href="#" class="block w-full text-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+          💳 Open UPI App with Exact Amount
+        </a>
+        <a id="whatsappOrderLink" href="#" target="_blank" rel="noopener"
+          class="block w-full text-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+          📲 Send Order Bill on Shop WhatsApp
+        </a>
+      </div>
+      <p class="text-[11px] text-center text-slate-500">Show this screen at the counter. The shopkeeper confirms payment in their UPI app.</p>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_PRESETS = {
+      kirana: {
+        name: 'Sharma Kirana & Daily Needs',
+        phone: '919876543210',
+        upi: 'sharmakirana@okicici',
+        tagline: 'Scan at counter • Free home delivery above ₹299',
+        items: [
+          { id: 1, emoji: '🥛', name: 'Nandini Shubham Milk', unit: '500 ml', price: 27, cat: 'Dairy' },
+          { id: 2, emoji: '🍞', name: 'Whole Wheat Bread', unit: '400g pack', price: 45, cat: 'Bakery' },
+          { id: 3, emoji: '🥚', name: 'Farm Fresh Eggs', unit: '6 pcs', price: 48, cat: 'Dairy' },
+          { id: 4, emoji: '🌾', name: 'Aashirvaad Shudh Atta', unit: '5 kg', price: 245, cat: 'Staples' },
+          { id: 5, emoji: '🍚', name: 'Sona Masoori Rice', unit: '1 kg', price: 62, cat: 'Staples' },
+          { id: 6, emoji: '🫒', name: 'Sunflower Cooking Oil', unit: '1 L pouch', price: 138, cat: 'Staples' },
+          { id: 7, emoji: '🧅', name: 'Fresh Red Onions', unit: '1 kg', price: 36, cat: 'Veggies' },
+          { id: 8, emoji: '🍵', name: 'Red Label Tea Dust', unit: '250g', price: 140, cat: 'Beverages' }
+        ]
+      },
+      cafe: {
+        name: 'Bengaluru Quick Tiffin & Coffee',
+        phone: '919876543210',
+        upi: 'quicktiffin@okaxis',
+        tagline: 'Self-order & pay UPI • Show token at Counter #2 for pickup',
+        items: [
+          { id: 1, emoji: '🥞', name: 'Ghee Podi Masala Dosa', unit: '1 plate', price: 95, cat: 'Dosa' },
+          { id: 2, emoji: '🍛', name: 'Ghee Podi Thatte Idli', unit: '2 pcs', price: 65, cat: 'Idli & Vada' },
+          { id: 3, emoji: '🍩', name: 'Crispy Uddina Vada', unit: '2 pcs', price: 50, cat: 'Idli & Vada' },
+          { id: 4, emoji: '🍚', name: 'Khara Bath + Kesari Bath', unit: 'Chow Chow', price: 70, cat: 'Specials' },
+          { id: 5, emoji: '☕', name: 'Strong Filter Kaapi', unit: '1 cup', price: 30, cat: 'Beverages' },
+          { id: 6, emoji: '🥤', name: 'Fresh Mosambi Juice', unit: '300 ml', price: 60, cat: 'Beverages' }
+        ]
+      }
+    };
+
+    let shop = JSON.parse(JSON.stringify(SHOP_PRESETS.kirana));
+    let cart = {};
+    let activeCategory = 'All';
+    let currentToken = Math.floor(10 + Math.random() * 89);
+
+    window.addEventListener('hashchange', () => location.reload());
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function encodeShopToHash(shopObj) {
+      const compact = {
+        n: shopObj.name,
+        p: shopObj.phone,
+        u: shopObj.upi,
+        t: shopObj.tagline,
+        i: shopObj.items.map(it => [it.emoji, it.name, it.unit, it.price, it.cat || 'General'])
+      };
+      const json = JSON.stringify(compact);
+      if (typeof LZString !== 'undefined') {
+        return LZString.compressToEncodedURIComponent(json);
+      }
+      return btoa(encodeURIComponent(json));
+    }
+
+    function decodeShopFromHash(hashStr) {
+      try {
+        let json = '';
+        if (typeof LZString !== 'undefined') {
+          json = LZString.decompressFromEncodedURIComponent(hashStr);
+        }
+        if (!json) {
+          json = decodeURIComponent(atob(hashStr));
+        }
+        const c = JSON.parse(json);
+        if (!c || !Array.isArray(c.i)) return null;
+        return {
+          name: c.n || 'My Kirana Store',
+          phone: c.p || '',
+          upi: c.u || '',
+          tagline: c.t || '',
+          items: c.i.map((arr, idx) => ({
+            id: idx + 1,
+            emoji: arr[0] || '📦',
+            name: arr[1] || 'Item',
+            unit: arr[2] || '1 unit',
+            price: Number(arr[3]) || 0,
+            cat: arr[4] || 'General'
+          }))
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getShareableUrl() {
+      const base = window.location.href.split('#')[0];
+      const encoded = encodeShopToHash(shop);
+      return `${base}#s=${encoded}`;
+    }
+
+    function switchView(view) {
+      const ownerView = document.getElementById('ownerView');
+      const heroSection = document.getElementById('heroSection');
+      const customerView = document.getElementById('customerView');
+      const tabOwner = document.getElementById('tabOwner');
+      const tabCustomer = document.getElementById('tabCustomer');
+
+      if (view === 'owner') {
+        ownerView.classList.remove('hidden');
+        heroSection.classList.remove('hidden');
+        customerView.classList.add('hidden');
+        tabOwner.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-500 text-slate-950 transition';
+        tabCustomer.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 transition';
+        renderOwnerStudio();
+      } else {
+        ownerView.classList.add('hidden');
+        heroSection.classList.add('hidden');
+        customerView.classList.remove('hidden');
+        tabCustomer.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-emerald-500 text-slate-950 transition';
+        tabOwner.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 transition';
+        renderCustomerStorefront();
+      }
+      updateCartBar();
+    }
+
+    function loadShopPreset(key) {
+      shop = JSON.parse(JSON.stringify(SHOP_PRESETS[key]));
+      cart = {};
+      activeCategory = 'All';
+      renderOwnerStudio();
+    }
+
+    function syncShopMeta() {
+      shop.name = document.getElementById('shopName').value.trim() || 'My Store';
+      shop.phone = document.getElementById('shopPhone').value.trim();
+      shop.upi = document.getElementById('shopUpi').value.trim();
+      shop.tagline = document.getElementById('shopTagline').value.trim();
+      refreshShareAndQR();
+    }
+
+    function addItem() {
+      if (shop.items.length >= 40) {
+        alert('Maximum 40 items allowed so the encoded URL stays compact for sharing and QR codes.');
+        return;
+      }
+      const emoji = document.getElementById('newEmoji').value;
+      const name = document.getElementById('newName').value.trim();
+      const unit = document.getElementById('newUnit').value.trim() || '1 unit';
+      const price = Number(document.getElementById('newPrice').value);
+
+      if (!name || price <= 0) {
+        alert('Enter an item name and a valid price.');
+        return;
+      }
+
+      const nextId = shop.items.length ? Math.max(...shop.items.map(i => i.id)) + 1 : 1;
+      shop.items.push({ id: nextId, emoji, name, unit, price, cat: 'General' });
+
+      document.getElementById('newName').value = '';
+      document.getElementById('newUnit').value = '';
+      document.getElementById('newPrice').value = '';
+      renderOwnerStudio();
+    }
+
+    function removeItem(id) {
+      shop.items = shop.items.filter(i => i.id !== id);
+      delete cart[id];
+      renderOwnerStudio();
+    }
+
+    function refreshShareAndQR() {
+      const url = getShareableUrl();
+      document.getElementById('shareUrlBox').value = url;
+      document.getElementById('qrShopTitle').innerText = shop.name;
+      document.getElementById('qrShopSub').innerText = shop.tagline || 'Scan to order & pay via UPI';
+
+      const qrContainer = document.getElementById('qrCanvas');
+      qrContainer.innerHTML = '';
+      if (typeof QRCode === 'undefined') {
+        qrContainer.innerHTML = '<p class="text-xs text-rose-600">QR library failed to load. Share the link above instead.</p>';
+        return;
+      }
+      try {
+        new QRCode(qrContainer, {
+          text: url,
+          width: 220,
+          height: 220,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } catch (e) {
+        qrContainer.innerHTML = '<p class="text-xs text-rose-600">Catalog too large for a QR. Remove some items, or share the link instead.</p>';
+      }
+    }
+
+    function copyShareUrl() {
+      const url = document.getElementById('shareUrlBox').value;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        btn.innerText = '✅ Link Copied!';
+        setTimeout(() => { btn.innerText = '🔗 Copy Shop Link (लिंक कॉपी करें)'; }, 1800);
+      }).catch(() => alert('Copy failed — try again or use the QR code.'));
+    }
+
+    function renderOwnerStudio() {
+      document.getElementById('shopName').value = shop.name;
+      document.getElementById('shopPhone').value = shop.phone;
+      document.getElementById('shopUpi').value = shop.upi;
+      document.getElementById('shopTagline').value = shop.tagline;
+      document.getElementById('itemCount').innerText = shop.items.length;
+
+      const list = document.getElementById('ownerItemsList');
+      list.innerHTML = shop.items.map(item => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">${escapeHTML(item.emoji)}</span>
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800">${escapeHTML(item.name)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHTML(item.unit)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-700">₹${item.price}</span>
+            <button onclick="removeItem(${item.id})" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      refreshShareAndQR();
+    }
+
+    function renderCustomerStorefront() {
+      document.getElementById('custShopName').innerText = shop.name;
+      document.getElementById('custShopTagline').innerText = shop.tagline;
+
+      const cats = ['All', ...new Set(shop.items.map(i => i.cat || 'General'))];
+      document.getElementById('categoryPills').innerHTML = cats.map(c => `
+        <button onclick="activeCategory='${escapeHTML(c)}'; renderCustomerMenu();"
+          class="px-3 py-1 rounded-full text-xs font-bold shrink-0 border transition ${
+            activeCategory === c
+              ? 'bg-emerald-600 text-white border-emerald-600'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">
+          ${escapeHTML(c)}
+        </button>
+      `).join('');
+
+      renderCustomerMenu();
+    }
+
+    function renderCustomerMenu() {
+      const q = (document.getElementById('custSearch').value || '').toLowerCase();
+      const filtered = shop.items.filter(item => {
+        const matchCat = activeCategory === 'All' || (item.cat || 'General') === activeCategory;
+        const matchText = item.name.toLowerCase().includes(q) || item.unit.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      const grid = document.getElementById('custMenuGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-slate-400">No items match your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const btnControls = qty === 0
+          ? `<button onclick="changeQty(${item.id}, 1)" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 font-extrabold text-xs transition">ADD +</button>`
+          : `<div class="flex items-center gap-2 bg-emerald-600 text-white rounded-xl px-2 py-1 font-extrabold text-xs">
+               <button onclick="changeQty(${item.id}, -1)" class="px-1.5">−</button>
+               <span>${qty}</span>
+               <button onclick="changeQty(${item.id}, 1)" class="px-1.5">+</button>
+             </div>`;
+
+        return `
+          <div class="card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">
+                ${escapeHTML(item.emoji)}
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHTML(item.name)}</h3>
+                <p class="text-[11px] text-slate-400 font-medium">${escapeHTML(item.unit)}</p>
+                <p class="text-sm font-extrabold text-slate-800 mt-0.5">₹${item.price}</p>
+              </div>
+            </div>
+            ${btnControls}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      renderCustomerMenu();
+      updateCartBar();
+    }
+
+    function getCartSummary() {
+      let total = 0;
+      let count = 0;
+      const lines = [];
+      shop.items.forEach(item => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0) {
+          const sub = qty * item.price;
+          total += sub;
+          count += qty;
+          lines.push({ ...item, qty, sub });
+        }
+      });
+      return { total, count, lines };
+    }
+
+    function updateCartBar() {
+      const bar = document.getElementById('cartBar');
+      const isCustVisible = !document.getElementById('customerView').classList.contains('hidden');
+      const { total, count } = getCartSummary();
+
+      if (isCustVisible && count > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('cartCount').innerText = count;
+        document.getElementById('cartTotal').innerText = `₹${total}`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openCheckoutModal() {
+      const { total, lines } = getCartSummary();
+      if (!lines.length) return;
+
+      currentToken = Math.floor(10 + Math.random() * 89);
+      document.getElementById('modalShopName').innerText = shop.name;
+      document.getElementById('orderToken').innerText = `#${currentToken}`;
+      document.getElementById('orderTimestamp').innerText = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' • Client-side order reference';
+      document.getElementById('modalTotalAmount').innerText = `₹${total}`;
+
+      document.getElementById('modalItemsList').innerHTML = lines.map(l => `
+        <div class="flex justify-between text-slate-700">
+          <span>${escapeHTML(l.name)} × ${l.qty} <span class="text-slate-400">(${escapeHTML(l.unit)})</span></span>
+          <span class="font-bold">₹${l.sub}</span>
+        </div>
+      `).join('');
+
+      updateCheckoutLinks();
+      document.getElementById('custNote').oninput = updateCheckoutLinks;
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function updateCheckoutLinks() {
+      const { total, lines } = getCartSummary();
+      const note = document.getElementById('custNote').value.trim();
+
+      const upiId = encodeURIComponent(shop.upi || 'merchant@upi');
+      const payeeName = encodeURIComponent(shop.name);
+      const txnNote = encodeURIComponent(`Order Ref #${currentToken}`);
+      document.getElementById('upiPayLink').href = `upi://pay?pa=${upiId}&pn=${payeeName}&am=${total}&cu=INR&tn=${txnNote}`;
+
+      const itemText = lines.map(l => `• ${l.name} (${l.unit}) x${l.qty} = ₹${l.sub}`).join('\n');
+      const msg = [
+        `*ORDER REF #${currentToken}*`,
+        `*Store:* ${shop.name}`,
+        note ? `*Customer / Note:* ${note}` : '',
+        `------------------`,
+        itemText,
+        `------------------`,
+        `*TOTAL: ₹${total}*`,
+        `(Sent via DukaanLink)`
+      ].filter(Boolean).join('\n');
+
+      const cleanPhone = (shop.phone || '').replace(/\D/g, '');
+      document.getElementById('whatsappOrderLink').href = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    (function init() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#s=')) {
+        const decoded = decodeShopFromHash(hash.slice(3));
+        if (decoded) {
+          shop = decoded;
+          switchView('customer');
+          return;
+        }
+      }
+      switchView('owner');
+    })();
+  </script>
+</body>
+</html>
